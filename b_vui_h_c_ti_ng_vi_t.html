@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bé Vui Học Tiếng Việt - Lật Thẻ Tìm Cặp</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastel: {
+                            pink: '#FFD1DC',
+                            pinkDark: '#FF9EAA',
+                            blue: '#BDE0FE',
+                            blueDark: '#A2D2FF',
+                            yellow: '#FEF9E7',
+                            yellowDark: '#FDE047',
+                            green: '#C1E1C1',
+                            greenDark: '#86EFAC',
+                            purple: '#E2F0CB',
+                            purpleDark: '#C084FC',
+                            lavender: '#E8DFF5',
+                            orange: '#FFD8BE',
+                            orangeDark: '#FDBA74',
+                            bg: '#FBF8F3'
+                        }
+                    },
+                    fontFamily: {
+                        baloo: ['"Baloo 2"', 'cursive'],
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        nunito: ['Nunito', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Baloo 2', 'Nunito', sans-serif;
+            background-color: #FAF6F0;
+            background-image: 
+                radial-gradient(#FDE2E4 2px, transparent 2px),
+                radial-gradient(#E2ECE9 2px, #FAF6F0 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* 3D Card Flip styles */
+        .card-perspective {
+            perspective: 1000px;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        
+        .card-container.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+            box-sizing: border-box;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%);
+            border: 4px solid #FFFFFF;
+        }
+
+        .card-back {
+            background: #FFFFFF;
+            border: 4px solid #A2D2FF;
+            transform: rotateY(180deg);
+        }
+
+        .card-matched .card-back {
+            border-color: #4ADE80 !important;
+            background: #F0FDF4;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        @keyframes float-reverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(-3deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px) rotate(-2deg); }
+            40%, 80% { transform: translateX(8px) rotate(2deg); }
+        }
+
+        @keyframes bounce-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        @keyframes sparkle {
+            0% { transform: scale(0.5) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: scale(1.3) rotate(180deg); opacity: 0; }
+        }
+
+        @keyframes modal-pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-float {
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .animate-float-slow {
+            animation: float-reverse 7s ease-in-out infinite;
+        }
+
+        .animate-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .animate-bounce-soft {
+            animation: bounce-soft 0.4s ease-in-out;
+        }
+
+        .animate-modal {
+            animation: modal-pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF6F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFD1DC;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-gray-700 relative">
+
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <!-- Floating Clouds -->
+        <div class="absolute top-6 left-8 text-4xl opacity-70 animate-float">☁️</div>
+        <div class="absolute top-16 right-12 text-5xl opacity-70 animate-float-slow">☁️</div>
+        <div class="absolute top-1/3 left-4 text-3xl opacity-50 animate-float">🎈</div>
+        <div class="absolute top-2/3 right-6 text-4xl opacity-60 animate-float-slow">🌸</div>
+        <div class="absolute bottom-12 left-10 text-4xl opacity-60 animate-float">⭐</div>
+        <div class="absolute bottom-20 right-16 text-3xl opacity-50 animate-float-slow">🌈</div>
+    </div>
+
+    <header class="relative z-10 pt-4 pb-2 px-4 text-center">
+        <div class="max-w-4xl mx-auto bg-white/80 backdrop-blur-md rounded-3xl p-4 shadow-sm border-2 border-pink-100">
+            <!-- Header Title -->
+            <div class="flex items-center justify-center gap-2 mb-1">
+                <span class="text-2xl sm:text-3xl animate-bounce">🌸</span>
+                <h1 class="text-2xl sm:text-4xl font-extrabold text-pink-500 tracking-wide font-baloo drop-shadow-sm">
+                    BÉ VUI HỌC TIẾNG VIỆT
+                </h1>
+                <span class="text-2xl sm:text-3xl animate-bounce">🌸</span>
+            </div>
+            <p class="text-sm sm:text-base font-semibold text-sky-500 font-nunito mb-3">
+                ✨ Lật thẻ – Tìm cặp – Học thật vui! ✨
+            </p>
+
+            <!-- Status Dashboard Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 max-w-2xl mx-auto font-bold text-gray-700 text-sm sm:text-base">
+                <!-- Timer -->
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl py-1.5 px-3 flex items-center justify-center gap-1.5 shadow-sm">
+                    <span class="text-lg">⏱️</span>
+                    <span id="timer-display" class="font-fredoka text-amber-600">00:00</span>
+                </div>
+                <!-- Score -->
+                <div class="bg-yellow-50 border-2 border-yellow-200 rounded-2xl py-1.5 px-3 flex items-center justify-center gap-1.5 shadow-sm">
+                    <span class="text-lg">⭐</span>
+                    <span class="text-xs sm:text-sm text-yellow-700">Điểm:</span>
+                    <span id="score-display" class="font-fredoka text-yellow-600 text-lg">0</span>
+                </div>
+                <!-- Turns / Attempts -->
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl py-1.5 px-3 flex items-center justify-center gap-1.5 shadow-sm">
+                    <span class="text-lg">🔄</span>
+                    <span class="text-xs sm:text-sm text-sky-700">Lượt:</span>
+                    <span id="turns-display" class="font-fredoka text-sky-600 text-lg">0</span>
+                </div>
+                <!-- Matches Found -->
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl py-1.5 px-3 flex items-center justify-center gap-1.5 shadow-sm">
+                    <span class="text-lg">🏆</span>
+                    <span id="pairs-display" class="font-fredoka text-emerald-600 text-lg">0/6</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 py-2 flex flex-col gap-3">
+        
+        <!-- Theme Selection Buttons -->
+        <div class="bg-white/70 backdrop-blur-sm rounded-2xl p-2 sm:p-3 border-2 border-purple-100 shadow-sm">
+            <div class="text-center font-bold text-gray-600 text-xs sm:text-sm mb-2 flex items-center justify-center gap-1">
+                <span>📚</span> CHỌN CHỦ ĐỀ BÀI HỌC
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <!-- Theme 1 Button -->
+                <button onclick="switchTheme(1)" id="theme-btn-1" 
+                    class="theme-btn transition-all duration-300 rounded-xl p-2.5 flex items-center justify-center gap-2 border-2 text-sm sm:text-base font-bold shadow-sm hover:scale-105 active:scale-95">
+                    <span class="text-xl">🖼️</span>
+                    <span>Từ Và Hình</span>
+                </button>
+                <!-- Theme 2 Button -->
+                <button onclick="switchTheme(2)" id="theme-btn-2" 
+                    class="theme-btn transition-all duration-300 rounded-xl p-2.5 flex items-center justify-center gap-2 border-2 text-sm sm:text-base font-bold shadow-sm hover:scale-105 active:scale-95">
+                    <span class="text-xl">📖</span>
+                    <span>Từ Và Nghĩa</span>
+                </button>
+                <!-- Theme 3 Button -->
+                <button onclick="switchTheme(3)" id="theme-btn-3" 
+                    class="theme-btn transition-all duration-300 rounded-xl p-2.5 flex items-center justify-center gap-2 border-2 text-sm sm:text-base font-bold shadow-sm hover:scale-105 active:scale-95">
+                    <span class="text-xl">✏️</span>
+                    <span>Từ Ngữ Quanh Em</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Status Encouragement Banner -->
+        <div class="bg-white/90 rounded-2xl p-3 border-2 border-pink-200 shadow-sm text-center transform transition-all duration-300">
+            <p id="status-message" class="text-base sm:text-lg font-bold text-pink-600 flex items-center justify-center gap-2">
+                🌟 Chúng mình cùng bắt đầu nhé! Hãy chọn 2 thẻ giống nhau.
+            </p>
+        </div>
+
+        <div id="game-board" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3.5 my-1">
+            <!-- Cards will be dynamically inserted here -->
+        </div>
+
+        <div class="flex items-center justify-center gap-3 mt-1 mb-2">
+            <button onclick="restartGame()" 
+                class="bg-pink-400 hover:bg-pink-500 text-white font-bold py-2 px-5 rounded-2xl shadow-md transition-all duration-200 flex items-center gap-2 border-2 border-white hover:scale-105 active:scale-95 text-sm sm:text-base">
+                <span>🔄</span> Chơi Lại
+            </button>
+            <button onclick="toggleAudio()" id="sound-btn" 
+                class="bg-sky-400 hover:bg-sky-500 text-white font-bold py-2 px-5 rounded-2xl shadow-md transition-all duration-200 flex items-center gap-2 border-2 border-white hover:scale-105 active:scale-95 text-sm sm:text-base">
+                <span id="sound-icon">🔊</span> <span id="sound-text">Âm Thanh BẬT</span>
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="relative z-10 bg-white/60 backdrop-blur-sm py-2 px-4 text-center border-t border-pink-100 text-xs sm:text-sm font-semibold text-gray-500">
+        <p class="flex items-center justify-center gap-1">
+            🌸 Học Tiếng Việt thật vui! – Mỗi ngày một điều hay 🌸
+        </p>
+        <p class="text-pink-400 text-xs mt-0.5">📚 Đọc – Viết – Hiểu – Sáng tạo</p>
+    </footer>
+
+    <div id="victory-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border-4 border-pink-300 shadow-2xl text-center relative animate-modal">
+            
+            <!-- Modal Header Decorations -->
+            <div class="absolute -top-10 left-1/2 -translate-x-1/2 text-6xl animate-bounce">🎉</div>
+            
+            <h2 class="text-3xl font-extrabold text-pink-500 font-baloo mt-2 mb-1">🎉 CHÚC MỪNG! 🎉</h2>
+            <p class="text-gray-600 font-bold mb-4">Em đã xuất sắc hoàn thành trò chơi!</p>
+
+            <!-- Star Rating Display -->
+            <div id="modal-stars" class="flex justify-center gap-2 text-4xl mb-4">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+
+            <!-- Stats Summary Table -->
+            <div class="bg-amber-50 rounded-2xl p-4 border-2 border-amber-200 mb-5 text-left space-y-2 font-bold text-gray-700">
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-1.5">⭐ Tổng điểm:</span>
+                    <span id="modal-score" class="text-xl text-yellow-600 font-fredoka">0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-1.5">⏱️ Thời gian:</span>
+                    <span id="modal-time" class="text-xl text-amber-600 font-fredoka">00:00</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-1.5">🔄 Số lượt chơi:</span>
+                    <span id="modal-turns" class="text-xl text-sky-600 font-fredoka">0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-1.5">🏆 Cặp hoàn thành:</span>
+                    <span class="text-xl text-emerald-600 font-fredoka">6/6</span>
+                </div>
+            </div>
+
+            <p class="text-pink-500 font-extrabold text-sm sm:text-base mb-6 bg-pink-50 py-2 px-3 rounded-xl border border-pink-100">
+                🌸 Em thật giỏi! Hãy tiếp tục khám phá Tiếng Việt nhé! 🌸
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeModalAndRestart()" 
+                    class="bg-pink-400 hover:bg-pink-500 text-white font-bold py-3 px-4 rounded-2xl shadow-md transition hover:scale-105 active:scale-95 text-sm sm:text-base border-2 border-white">
+                    🔄 CHƠI LẠI
+                </button>
+                <button onclick="closeModalAndNextTheme()" 
+                    class="bg-purple-400 hover:bg-purple-500 text-white font-bold py-3 px-4 rounded-2xl shadow-md transition hover:scale-105 active:scale-95 text-sm sm:text-base border-2 border-white">
+                    🌈 ĐỔI CHỦ ĐỀ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Synthesize cute playful sound effects
+        function playSound(type) {
+            if (!audioEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            try {
+                const now = audioCtx.currentTime;
+                if (type === 'flip') {
+                    // Soft high pop
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'match') {
+                    // Happy chord chime (C5, E5, G5)
+                    const freqs = [523.25, 659.25, 783.99];
+                    freqs.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.2, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.25);
+                    });
+                } else if (type === 'mismatch') {
+                    // Soft gentle double low tone
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(261.63, now);
+                    osc.frequency.setValueAtTime(220.00, now + 0.1);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'victory') {
+                    // Victory Fanfare
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        gain.gain.setValueAtTime(0.25, now + idx * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.12);
+                        osc.stop(now + idx * 0.12 + 0.35);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio error handled gracefully", e);
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const soundIcon = document.getElementById('sound-icon');
+            const soundText = document.getElementById('sound-text');
+            const soundBtn = document.getElementById('sound-btn');
+
+            if (audioEnabled) {
+                soundIcon.innerText = '🔊';
+                soundText.innerText = 'Âm Thanh BẬT';
+                soundBtn.classList.replace('bg-gray-400', 'bg-sky-400');
+                soundBtn.classList.replace('hover:bg-gray-500', 'hover:bg-sky-500');
+            } else {
+                soundIcon.innerText = '🔇';
+                soundText.innerText = 'Âm Thanh TẮT';
+                soundBtn.classList.replace('bg-sky-400', 'bg-gray-400');
+                soundBtn.classList.replace('hover:bg-sky-500', 'hover:bg-gray-500');
+            }
+        }
+
+        const themeDatasets = {
+            1: {
+                title: "🌈 TỪ VÀ HÌNH",
+                pairs: [
+                    { pairId: 1, text1: "con mèo", text2: "🐱", isImage2: true },
+                    { pairId: 2, text1: "con chó", text2: "🐶", isImage2: true },
+                    { pairId: 3, text1: "bông hoa", text2: "🌸", isImage2: true },
+                    { pairId: 4, text1: "quả táo", text2: "🍎", isImage2: true },
+                    { pairId: 5, text1: "quyển sách", text2: "📚", isImage2: true },
+                    { pairId: 6, text1: "cây xanh", text2: "🌳", isImage2: true }
+                ]
+            },
+            2: {
+                title: "📖 TỪ VÀ NGHĨA",
+                pairs: [
+                    { pairId: 1, text1: "chăm chỉ", text2: "siêng năng, chịu khó" },
+                    { pairId: 2, text1: "vui vẻ", text2: "cảm thấy vui, phấn khởi" },
+                    { pairId: 3, text1: "nhanh nhẹn", text2: "nhanh và linh hoạt" },
+                    { pairId: 4, text1: "đoàn kết", text2: "cùng nhau giúp đỡ" },
+                    { pairId: 5, text1: "yêu thương", text2: "quan tâm và chăm sóc" },
+                    { pairId: 6, text1: "dũng cảm", text2: "không sợ khó khăn" }
+                ]
+            },
+            3: {
+                title: "✏️ TỪ NGỮ QUANH EM",
+                pairs: [
+                    { pairId: 1, text1: "con mèo", text2: "con chó", note: "Từ chỉ con vật" },
+                    { pairId: 2, text1: "chạy", text2: "nhảy", note: "Từ chỉ hoạt động" },
+                    { pairId: 3, text1: "vui", text2: "buồn", note: "Từ chỉ cảm xúc" },
+                    { pairId: 4, text1: "xanh", text2: "đỏ", note: "Từ chỉ màu sắc" },
+                    { pairId: 5, text1: "đọc", text2: "viết", note: "Từ chỉ việc học" },
+                    { pairId: 6, text1: "trường", text2: "lớp", note: "Từ chỉ nơi học" }
+                ]
+            }
+        };
+
+        let currentThemeId = 1;
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let score = 0;
+        let turns = 0;
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let isProcessing = false;
+
+        const messages = {
+            start: "🌟 Chúng mình cùng bắt đầu nhé! Hãy lật thẻ nào.",
+            firstFlip: "👏 Giỏi lắm! Hãy tìm thẻ còn lại nhé!",
+            checking: "🔎 Cùng xem hai thẻ có giống nhau không...",
+            match: ["🎉 Chính xác! Em giỏi quá!", "🌸 Tuyệt vời!", "⭐ Em làm tốt lắm!", "🚀 Thật xuất sắc!"],
+            mismatch: ["💡 Chưa đúng rồi, mình thử lại nhé!", "🌿 Cố lên, lần sau sẽ đúng!", "⭐ Không sao cả, thử cặp khác nhé!"]
+        };
+
+        function getRandomMessage(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function updateStatus(text, animate = true) {
+            const statusEl = document.getElementById('status-message');
+            statusEl.innerText = text;
+            if (animate) {
+                statusEl.parentElement.classList.remove('animate-bounce-soft');
+                void statusEl.parentElement.offsetWidth; // trigger reflow
+                statusEl.parentElement.classList.add('animate-bounce-soft');
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            secondsElapsed = 0;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').innerText = `${mins}:${secs}`;
+        }
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function initDeck(themeId) {
+            const theme = themeDatasets[themeId];
+            let deck = [];
+            let cardId = 1;
+
+            theme.pairs.forEach(pair => {
+                // Card 1
+                deck.push({
+                    id: cardId++,
+                    pairId: pair.pairId,
+                    content: pair.text1,
+                    isImage: false,
+                    isFlipped: false,
+                    isMatched: false
+                });
+
+                // Card 2
+                deck.push({
+                    id: cardId++,
+                    pairId: pair.pairId,
+                    content: pair.text2,
+                    isImage: !!pair.isImage2,
+                    isFlipped: false,
+                    isMatched: false
+                });
+            });
+
+            return shuffle(deck);
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('game-board');
+            board.innerHTML = '';
+
+            cards.forEach(card => {
+                const cardContainer = document.createElement('div');
+                cardContainer.className = `card-container card-perspective h-28 sm:h-36 cursor-pointer select-none transition-transform duration-200 hover:scale-105 ${card.isFlipped ? 'flipped' : ''} ${card.isMatched ? 'card-matched pointer-events-none' : ''}`;
+                cardContainer.dataset.id = card.id;
+                cardContainer.onclick = () => onCardClick(card.id);
+
+                const cardInner = document.createElement('div');
+                cardInner.className = 'card-inner';
+
+                // Card Front (Face down view)
+                const cardFront = document.createElement('div');
+                cardFront.className = 'card-front rounded-2xl flex flex-col items-center justify-center text-pink-500 font-extrabold shadow-md';
+                cardFront.innerHTML = `
+                    <span class="text-2xl sm:text-3xl mb-1">📚</span>
+                    <span class="text-xs sm:text-sm font-baloo tracking-wider text-pink-600">LẬT THẺ!</span>
+                    <span class="text-xs opacity-60 mt-0.5">⭐</span>
+                `;
+
+                // Card Back (Face up view)
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-back rounded-2xl flex flex-col items-center justify-center text-gray-800 font-bold p-2 shadow-inner';
+                
+                if (card.isImage) {
+                    cardBack.innerHTML = `<span class="text-4xl sm:text-5xl animate-bounce-soft">${card.content}</span>`;
+                } else {
+                    cardBack.innerHTML = `<span class="text-sm sm:text-base md:text-lg leading-tight font-baloo text-center text-indigo-900">${card.content}</span>`;
+                }
+
+                cardInner.appendChild(cardFront);
+                cardInner.appendChild(cardBack);
+                cardContainer.appendChild(cardInner);
+                board.appendChild(cardContainer);
+            });
+
+            // Update header Theme button active state styles
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.getElementById(`theme-btn-${i}`);
+                if (i === currentThemeId) {
+                    btn.className = 'theme-btn transition-all duration-300 rounded-xl p-2.5 flex items-center justify-center gap-2 border-2 text-sm sm:text-base font-extrabold shadow-md scale-105 bg-pink-100 border-pink-400 text-pink-700 animate-bounce-soft';
+                } else {
+                    btn.className = 'theme-btn transition-all duration-300 rounded-xl p-2.5 flex items-center justify-center gap-2 border-2 text-sm sm:text-base font-bold shadow-sm bg-white border-gray-200 text-gray-600 hover:bg-gray-50';
+                }
+            }
+        }
+
+        function onCardClick(cardId) {
+            if (isProcessing) return;
+
+            const card = cards.find(c => c.id === cardId);
+            if (!card || card.isFlipped || card.isMatched) return;
+
+            // Flip card logic
+            card.isFlipped = true;
+            flippedCards.push(card);
+            playSound('flip');
+            
+            // Re-render target card state
+            updateCardUI(card.id);
+
+            if (flippedCards.length === 1) {
+                updateStatus(messages.firstFlip);
+            } else if (flippedCards.length === 2) {
+                isProcessing = true;
+                turns++;
+                document.getElementById('turns-display').innerText = turns;
+                updateStatus(messages.checking, false);
+
+                checkMatch();
+            }
+        }
+
+        function updateCardUI(cardId) {
+            const cardEl = document.querySelector(`.card-container[data-id="${cardId}"]`);
+            const card = cards.find(c => c.id === cardId);
+            if (cardEl && card) {
+                if (card.isFlipped) cardEl.classList.add('flipped');
+                else cardEl.classList.remove('flipped');
+
+                if (card.isMatched) cardEl.classList.add('card-matched', 'pointer-events-none');
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+
+            if (card1.pairId === card2.pairId) {
+                // MATCHED!
+                setTimeout(() => {
+                    card1.isMatched = true;
+                    card2.isMatched = true;
+                    matchedPairs++;
+                    score += 10;
+
+                    document.getElementById('score-display').innerText = score;
+                    document.getElementById('pairs-display').innerText = `${matchedPairs}/6`;
+
+                    playSound('match');
+                    updateStatus(getRandomMessage(messages.match));
+
+                    // Add bounce animation to matched elements
+                    const cardEl1 = document.querySelector(`.card-container[data-id="${card1.id}"]`);
+                    const cardEl2 = document.querySelector(`.card-container[data-id="${card2.id}"]`);
+                    if (cardEl1) cardEl1.classList.add('animate-bounce-soft');
+                    if (cardEl2) cardEl2.classList.add('animate-bounce-soft');
+
+                    flippedCards = [];
+                    isProcessing = false;
+
+                    // Check Game Complete
+                    if (matchedPairs === 6) {
+                        setTimeout(handleVictory, 600);
+                    }
+                }, 400);
+
+            } else {
+                // MISMATCHED!
+                setTimeout(() => {
+                    playSound('mismatch');
+                    updateStatus(getRandomMessage(messages.mismatch));
+
+                    const cardEl1 = document.querySelector(`.card-container[data-id="${card1.id}"]`);
+                    const cardEl2 = document.querySelector(`.card-container[data-id="${card2.id}"]`);
+                    if (cardEl1) cardEl1.classList.add('animate-shake');
+                    if (cardEl2) cardEl2.classList.add('animate-shake');
+
+                    setTimeout(() => {
+                        card1.isFlipped = false;
+                        card2.isFlipped = false;
+                        updateCardUI(card1.id);
+                        updateCardUI(card2.id);
+
+                        if (cardEl1) cardEl1.classList.remove('animate-shake');
+                        if (cardEl2) cardEl2.classList.remove('animate-shake');
+
+                        flippedCards = [];
+                        isProcessing = false;
+                    }, 800);
+                }, 500);
+            }
+        }
+
+        function handleVictory() {
+            stopTimer();
+            playSound('victory');
+
+            // Bonus completion score
+            score += 50;
+            document.getElementById('score-display').innerText = score;
+
+            // Set Victory Modal stats
+            document.getElementById('modal-score').innerText = score;
+            document.getElementById('modal-time').innerText = document.getElementById('timer-display').innerText;
+            document.getElementById('modal-turns').innerText = turns;
+
+            // Calculate Stars Rating
+            const starsContainer = document.getElementById('modal-stars');
+            if (turns <= 8) {
+                starsContainer.innerHTML = '⭐ ⭐ ⭐';
+            } else if (turns <= 12) {
+                starsContainer.innerHTML = '⭐ ⭐ 🌟';
+            } else {
+                starsContainer.innerHTML = '⭐ ⭐ 🌸';
+            }
+
+            // Show Victory Modal
+            const modal = document.getElementById('victory-modal');
+            modal.classList.remove('hidden');
+        }
+
+        function switchTheme(themeId) {
+            if (currentThemeId === themeId && cards.length > 0) {
+                restartGame();
+                return;
+            }
+            currentThemeId = themeId;
+            restartGame();
+        }
+
+        function restartGame() {
+            initAudio();
+            cards = initDeck(currentThemeId);
+            flippedCards = [];
+            matchedPairs = 0;
+            score = 0;
+            turns = 0;
+            isProcessing = false;
+
+            document.getElementById('score-display').innerText = '0';
+            document.getElementById('turns-display').innerText = '0';
+            document.getElementById('pairs-display').innerText = '0/6';
+
+            updateStatus(messages.start);
+            renderBoard();
+            startTimer();
+        }
+
+        function closeModalAndRestart() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            restartGame();
+        }
+
+        function closeModalAndNextTheme() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            currentThemeId = (currentThemeId % 3) + 1;
+            restartGame();
+        }
+
+        window.onload = function() {
+            restartGame();
+        };
+    </script>
+</body>
+</html>
